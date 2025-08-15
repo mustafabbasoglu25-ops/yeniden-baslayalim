@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Benimle Yeniden?</title>
+<style>
+  :root {
+    --bg: #fffef9;
+    --ink: #1f2937;
+    --accent: #f59e0b;
+    --yes: #16a34a;
+    --no: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: radial-gradient(1200px 800px at 50% -100px, #fff 0%, var(--bg) 100%);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    display: grid;
+    place-items: center;
+    padding: 24px;
+  }
+  .card {
+    width: min(880px, 100%);
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.06);
+    padding: clamp(16px, 4vw, 28px);
+    position: relative;
+    overflow: hidden;
+  }
+  .title {
+    font-size: clamp(22px, 3.8vw, 32px);
+    line-height: 1.25;
+    text-align: center;
+    font-weight: 800;
+    margin: 6px 0 18px;
+    letter-spacing: .2px;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: clamp(14px, 2.2vw, 16px);
+    opacity: .7;
+    margin-top: -6px;
+  }
+  .actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 18px 0 8px;
+  }
+  button {
+    appearance: none;
+    border: 0;
+    padding: 14px 22px;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transform: translateZ(0);
+    transition: transform .15s ease, box-shadow .15s ease, opacity .2s ease;
+    box-shadow: 0 6px 14px rgba(0,0,0,.08);
+    font-size: clamp(14px, 2.6vw, 18px);
+  }
+  button:active { transform: scale(.98); }
+  .btn-yes {
+    background: linear-gradient(180deg, #34d399, var(--yes));
+    color: #fff;
+  }
+  .btn-no {
+    background: linear-gradient(180deg, #fecaca, var(--no));
+    color: #fff;
+  }
+
+  .stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16/9;
+    max-height: 62vh;
+    margin: 8px auto 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background:
+      radial-gradient(600px 300px at 50% 0%, rgba(245,158,11,.08), transparent 60%),
+      linear-gradient(180deg, rgba(99,102,241,.06), transparent 30%);
+    border-radius: 14px;
+  }
+  .daisy-wrap {
+    width: clamp(160px, 30vw, 260px);
+    filter: drop-shadow(0 10px 16px rgba(0,0,0,.12));
+    transition: opacity .4s ease, filter .4s ease, transform .4s ease;
+  }
+  svg { width: 100%; height: auto; display: block; }
+  /* Falling petal animation */
+  .fall {
+    animation: fall 1400ms ease-in forwards;
+    transform-origin: center;
+  }
+  @keyframes fall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    60% { transform: translateY(40px) rotate(12deg); opacity: .9; }
+    100% { transform: translateY(160px) rotate(28deg); opacity: 0; }
+  }
+
+  /* Explosion of daisies */
+  .confetti {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .confetti .floret {
+    position: absolute;
+    width: clamp(40px, 6vw, 70px);
+    opacity: 0;
+    animation: pop 1800ms ease-out forwards;
+  }
+  @keyframes pop {
+    0% { transform: translateY(30px) scale(.6) rotate(0deg); opacity: 0; }
+    12% { opacity: 1; }
+    70% { opacity: 1; }
+    100% { transform: translateY(-40vh) scale(1.08) rotate(360deg); opacity: 0; }
+  }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: rgba(255,255,255,.8);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .5s ease;
+    padding: 24px;
+    text-align: center;
+  }
+  .overlay.show {
+    opacity: 1;
+  }
+  .overlay .big {
+    font-size: clamp(22px, 4.5vw, 40px);
+    font-weight: 900;
+    color: #065f46;
+  }
+  .overlay .small {
+    margin-top: 8px;
+    font-size: clamp(14px, 2.6vw, 18px);
+    color: #111827;
+  }
+
+  /* Footer */
+  .credit {
+    text-align: center;
+    margin-top: 10px;
+    font-size: 12px;
+    opacity: .55;
+  }
+
+  /* Responsive tweaks */
+  @media (max-width: 520px) {
+    .stage { aspect-ratio: 10/14; max-height: 68vh; }
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="title" id="prompt">
+      Her şeyi kenara bırakıp, her şeye rağmen en güzel şekilde yeniden başlamak için benimle var mısın?
+    </div>
+    <div class="subtitle" id="sub">Cevabın kalbimi kırabilir, ama papatyalar asla yalan söylemez 🌼</div>
+    <div class="actions">
+      <button class="btn-yes" id="yesBtn">Evet</button>
+      <button class="btn-no" id="noBtn">Hayır</button>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="daisy-wrap" id="daisyWrap" aria-hidden="true">
+        <!-- Daisy SVG (center + petals + stem) -->
+        <svg viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+          <!-- stem -->
+          <path d="M100 150 C90 220, 110 240, 100 280" fill="none" stroke="#4ade80" stroke-width="8" stroke-linecap="round"/>
+          <!-- leaf left -->
+          <path d="M88 210 C48 194, 52 172, 86 186 C110 196, 110 212, 88 210Z" fill="#34d399" opacity=".9"/>
+          <!-- leaf right -->
+          <path d="M110 200 C144 182, 150 162, 114 178 C90 188, 92 204, 110 200Z" fill="#34d399" opacity=".9"/>
+
+          <!-- petals (12) -->
+          <g id="petals" transform="translate(100,120)">
+            <!-- Petal template repeated with rotation -->
+            <!-- We'll number them with data-id for JS -->
+            <!-- function petalPath(r) approximates a petal -->
+            <!-- built statically here -->
+            <!-- generate 12 rotated petals -->
+            <g class="petal" data-id="0" transform="rotate(0)">
+              <path d="M0 -8 C 10 -38, 10 -68, 0 -88 C -10 -68, -10 -38, 0 -8 Z" fill="#fff"/>
+              <path d="M0 -8 C 10 -38, 10 -68, 0 -88" fill="none" stroke="#e5e7eb" stroke-width="1.2"/>
+            </g>
+            <g class="petal" data-id="1" transform="rotate(30)">
+              <path d="M0 -8 C 10 -38, 10 -68, 0 -88 C -10 -68, -10 -38, 0 -8 Z" fill="#fff"/>
+              <path d="M0 -8 C 10 -38, 10 -68, 0 -88" fill="none" stroke="#e5e7eb" stroke-width="1.2"/>
+            </g>
+            <g class="petal" data-id="2" transform="rotate(60)">
+              <path d="M0 -8 C 10 -38, 10 -68, 0 -88 C -10 -68, -10 -38, 0 -8 Z" fill="#fff"/>
+              <path d="M0 -8 C 10 -38, 10 -68, 0 -88" fill="none" stroke="#e5e7eb" stroke-width="1.2"/>
+            </g>
+            <g class="petal" data-id="3" transform="rotate(90)">
+              <path d="M0 -8 C 10 -38, 10 -68, 0 -88 C -10 -68, -10 -38, 0 -8 Z" fill="#fff"/>
+              <path d="M0 -8 C 10 -38, 10 -68, 0 -88" fill="none" stroke="#e5e7eb" stroke-width="1.2"/>
+            </g>
+            <g class="petal" data-id="4" transform="rotate(120)">
+              <path d="M0 -8 C 10 -38, 10 -68, 0 -88 C -10 -68, -10 -38, 0 -8 Z" fill="#fff"/>
+              <path d="M0 -8 C 10 -38, 10 -68, 0 -88" fill="none" stroke="#e5e7eb" stroke-width="1.2"/>
+            </g>
+            <g class="petal" data-id="5" transform="rotate(150)">
+              <path d="M0 -8 C 10 -38, 10 -68, 0 -88 C -10 -68, -10 -38, 0 -8 Z" fill="#fff"/>
+              <path d="M0 -8 C 10 -38, 10 -68, 0 -88" fill="none" stroke="#e5e7eb" stroke-width="1.2"/>
+            </g>
+            <g class="petal" data-id="6" transform="rotate(180)">
+              <path d="M0 -8 C 10 -38, 10 -68, 0 -88 C -10 -68, -10 -38, 0 -8 Z" fill="#fff"/>
+              <path d="M0 -8 C 10 -38, 10 -68, 0 -88" fill="none" stroke="#e5e7eb" stroke-width="1.2"/>
+            </g>
+            <g class="petal" data-id="7" transform="rotate(210)">
+              <path d="M0 -8 C 10 -38, 10 -68, 0 -88 C -10 -68, -10 -38, 0 -8 Z" fill="#fff"/>
+              <path d="M0 -8 C 10 -38, 10 -68, 0 -88" fill="none" stroke="#e5e7eb" stroke-width="1.2"/>
+            </g>
+            <g class="petal" data-id="8" transform="rotate(240)">
+              <path d="M0 -8 C 10 -38, 10 -68, 0 -88 C -10 -68, -10 -38, 0 -8 Z" fill="#fff"/>
+              <path d="M0 -8 C 10 -38, 10 -68, 0 -88" fill="none" stroke="#e5e7eb" stroke-width="1.2"/>
+            </g>
+            <g class="petal" data-id="9" transform="rotate(270)">
+              <path d="M0 -8 C 10 -38, 10 -68, 0 -88 C -10 -68, -10 -38, 0 -8 Z" fill="#fff"/>
+              <path d="M0 -8 C 10 -38, 10 -68, 0 -88" fill="none" stroke="#e5e7eb" stroke-width="1.2"/>
+            </g>
+            <g class="petal" data-id="10" transform="rotate(300)">
+              <path d="M0 -8 C 10 -38, 10 -68, 0 -88 C -10 -68, -10 -38, 0 -8 Z" fill="#fff"/>
+              <path d="M0 -8 C 10 -38, 10 -68, 0 -88" fill="none" stroke="#e5e7eb" stroke-width="1.2"/>
+            </g>
+            <g class="petal" data-id="11" transform="rotate(330)">
+              <path d="M0 -8 C 10 -38, 10 -68, 0 -88 C -10 -68, -10 -38, 0 -8 Z" fill="#fff"/>
+              <path d="M0 -8 C 10 -38, 10 -68, 0 -88" fill="none" stroke="#e5e7eb" stroke-width="1.2"/>
+            </g>
+          </g>
+
+          <!-- center -->
+          <circle cx="100" cy="120" r="20" fill="#fcd34d" stroke="#f59e0b" stroke-width="3"/>
+          <circle cx="100" cy="120" r="10" fill="#fde68a" opacity=".7"/>
+        </svg>
+      </div>
+
+      <div class="confetti" id="confetti"></div>
+
+      <div class="overlay" id="overlay">
+        <div>
+          <div class="big">Tamam, birlikte yeniden başlıyoruz 🌼</div>
+          <div class="small">İyi ki varsın. Bundan sonrası beraber, el ele.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="credit">© Senin için sevgiyle yapıldı</div>
+  </div>
+
+<script>
+(function(){
+  const prompt = document.getElementById('prompt');
+  const sub = document.getElementById('sub');
+  const yesBtn = document.getElementById('yesBtn');
+  const noBtn = document.getElementById('noBtn');
+  const petalsGroup = document.getElementById('petals');
+  const daisyWrap = document.getElementById('daisyWrap');
+  const confetti = document.getElementById('confetti');
+  const overlay = document.getElementById('overlay');
+  const stage = document.getElementById('stage');
+
+  const noPhrases = [
+    'Emin misin?',
+    'Bak son kez soruyorum... Emin misin?',
+    'Papatyalar bile “Evet” diyor gibi...',
+    'Kalbini dinle, bence “Evet” 💛',
+    'Son kez... Bence bu sefer “Evet”!'
+  ];
+
+  let noClicks = 0;
+  let yesScale = 1;
+
+  function fallOnePetal() {
+    const petals = Array.from(petalsGroup.querySelectorAll('.petal:not(.gone)'));
+    if (petals.length === 0) return;
+
+    // Randomize which petal falls for variety
+    const idx = Math.floor(Math.random() * petals.length);
+    const petal = petals[idx];
+
+    // Clone the visible geometry into a floating copy so we can animate independently
+    const bbox = stage.getBoundingClientRect();
+    const flowerBox = daisyWrap.getBoundingClientRect();
+
+    // Get a snapshot of the chosen petal's screen position by creating a lightweight SVG element
+    const petalClone = petal.cloneNode(true);
+    const holder = document.createElement('div');
+    holder.style.position = 'absolute';
+    holder.style.left = (flowerBox.left - bbox.left) + 'px';
+    holder.style.top = (flowerBox.top - bbox.top) + 'px';
+    holder.style.width = daisyWrap.clientWidth + 'px';
+    holder.style.height = daisyWrap.clientHeight + 'px';
+    holder.style.pointerEvents = 'none';
+    holder.style.willChange = 'transform, opacity';
+    holder.style.transition = 'opacity .4s ease';
+    holder.innerHTML = `
+      <svg viewBox="0 0 200 280" style="width:100%;height:100%">
+        <g transform="translate(100,120)">${petalClone.outerHTML}</g>
+      </svg>`;
+    stage.appendChild(holder);
+
+    // animate
+    const innerPetal = holder.querySelector('.petal');
+    innerPetal.classList.add('fall');
+
+    // mark as gone on original
+    petal.classList.add('gone');
+    petal.style.opacity = .15;
+
+    // Fade the whole flower a bit as petals go
+    const remain = petals.length - 1;
+    daisyWrap.style.filter = `grayscale(${Math.min(1, (12 - remain)/14)}) drop-shadow(0 10px 16px rgba(0,0,0,.12))`;
+
+    // Clean up after animation
+    setTimeout(() => holder.remove(), 1600);
+  }
+
+  function bloomCelebration() {
+    // Fill screen with daisies
+    const count = Math.min(80, Math.floor((stage.clientWidth * stage.clientHeight) / 4500));
+    for (let i = 0; i < count; i++) {
+      const f = document.createElement('div');
+      f.className = 'floret';
+      const size = 40 + Math.random()*40;
+      f.style.width = size + 'px';
+      f.style.left = Math.random()*100 + '%';
+      f.style.bottom = (-20 + Math.random()*60) + 'px';
+      f.style.animationDelay = (Math.random()*0.8) + 's';
+
+      // mini daisy SVG
+      f.innerHTML = `
+        <svg viewBox="0 0 200 200" style="width:100%;height:100%">
+          <g transform="translate(100,100)">
+            ${Array.from({length:12}).map((_,k)=>`
+              <g transform="rotate(${k*30})">
+                <path d="M0 -6 C 8 -26, 8 -48, 0 -64 C -8 -48, -8 -26, 0 -6 Z" fill="#fff"/>
+                <path d="M0 -6 C 8 -26, 8 -48, 0 -64" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+              </g>
+            `).join('')}
+            <circle cx="0" cy="0" r="14" fill="#fcd34d" stroke="#f59e0b" stroke-width="3"/>
+            <circle cx="0" cy="0" r="7" fill="#fde68a" opacity=".7"/>
+          </g>
+        </svg>`;
+
+      confetti.appendChild(f);
+    }
+    overlay.classList.add('show');
+  }
+
+  yesBtn.addEventListener('click', () => {
+    // Celebrate
+    bloomCelebration();
+    // Disable buttons
+    yesBtn.disabled = true;
+    noBtn.disabled = true;
+    yesBtn.style.opacity = .7;
+    noBtn.style.opacity = .5;
+  });
+
+  noBtn.addEventListener('click', () => {
+    noClicks++;
+    fallOnePetal();
+
+    // Grow YES button a bit (max 1.85x)
+    yesScale = Math.min(1.85, 1 + noClicks * 0.09);
+    yesBtn.style.transform = `scale(${yesScale})`;
+
+    // Change prompt line
+    const phrase = noPhrases[Math.min(noClicks-1, noPhrases.length-1)];
+    prompt.textContent = phrase;
+
+    // Nudge subtitle as hint
+    if (noClicks === 1) sub.textContent = 'Papatyadan bir yaprak düştü...';
+    else if (noClicks === 3) sub.textContent = 'Bence içinden bir ses “Evet” diyor 😌';
+    else if (noClicks === 5) sub.textContent = 'Bak papatya soluyor... onu üzmeyelim.';
+    else if (noClicks >= 8) sub.textContent = 'Tamam, vazgeçtim. Ama papatyalar vazgeçmedi :)';
+
+    // Optional: wobble NO button slightly
+    noBtn.animate([
+      { transform: 'translateX(0)' },
+      { transform: 'translateX(-6px)' },
+      { transform: 'translateX(6px)' },
+      { transform: 'translateX(0)' }
+    ], { duration: 220, easing: 'ease-out' });
+  });
+})();
+</script>
+</body>
+</html>
